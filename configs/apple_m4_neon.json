@@ -1,0 +1,95 @@
+{
+  "name": "apple_m4_neon",
+  "target": {
+    "triple": "arm64-apple-darwin",
+    "cpu": "apple-m4",
+    "arch": "aarch64",
+    "features": "+neon"
+  },
+  "simd": {
+    "vector_bits": 128,
+    "num_vector_registers": 32,
+    "alu_pipes": 4,
+    "fma_latency_cycles": 3
+  },
+  "compute": {
+    "num_cores": 8,
+    "cores_per_thread": 1,
+    "clock_ghz": 4.4
+  },
+  "matmul_unit": {
+    "name": "amx_matrix_engine",
+    "tile_m": 16,
+    "tile_n": 16,
+    "tile_k": 16,
+    "macs_per_cycle": 256,
+    "accumulator_bytes": 16384,
+    "supports_dma_overlap": true,
+    "supported_dtypes": ["f16", "f32", "int8", "int32"]
+  },
+  "custom_compute_units": [
+    {
+      "name": "sfu_gelu_lut",
+      "ops": ["sfu_gelu"],
+      "interface_symbol": "sfu_gelu_lut_exec",
+      "memory": {
+        "expr": "align_up(tile_elements * elem_bytes, 64) + 1024",
+        "alignment_bytes": 64,
+        "granularity_elements": 8
+      },
+      "compute_size_expr": "ceil(tile_elements / granularity_elements) * 6 + 4",
+      "supported_dtypes": ["f16", "f32"],
+      "supports_dma_overlap": true
+    }
+  ],
+  "memory_hierarchy": [
+    {
+      "name": "vector_reg",
+      "level": 0,
+      "scope": "thread",
+      "capacity_bytes": 512,
+      "bandwidth_gbps": 2000.0,
+      "latency_cycles": 1,
+      "alignment_bytes": 16,
+      "double_buffer": false,
+      "dma_capable": false,
+      "dma_channels": 0
+    },
+    {
+      "name": "l1_scratchpad",
+      "level": 1,
+      "scope": "core",
+      "capacity_bytes": 65536,
+      "bandwidth_gbps": 400.0,
+      "latency_cycles": 4,
+      "alignment_bytes": 16,
+      "double_buffer": true,
+      "dma_capable": true,
+      "dma_channels": 2
+    },
+    {
+      "name": "l2_shared",
+      "level": 2,
+      "scope": "cluster",
+      "capacity_bytes": 4194304,
+      "bandwidth_gbps": 200.0,
+      "latency_cycles": 14,
+      "alignment_bytes": 64,
+      "double_buffer": true,
+      "dma_capable": true,
+      "dma_channels": 2
+    },
+    {
+      "name": "dram",
+      "level": 3,
+      "scope": "system",
+      "capacity_bytes": 17179869184,
+      "bandwidth_gbps": 120.0,
+      "latency_cycles": 180,
+      "alignment_bytes": 64,
+      "double_buffer": false,
+      "dma_capable": true,
+      "dma_channels": 2
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "name": "edge_npu_doublebuf",
+  "target": {
+    "triple": "arm64-apple-darwin",
+    "cpu": "generic",
+    "arch": "aarch64",
+    "features": "+neon"
+  },
+  "simd": {
+    "vector_bits": 256,
+    "num_vector_registers": 32,
+    "alu_pipes": 2,
+    "fma_latency_cycles": 4
+  },
+  "compute": {
+    "num_cores": 4,
+    "cores_per_thread": 2,
+    "clock_ghz": 1.8
+  },
+  "matmul_unit": {
+    "name": "systolic_matmul_8x8",
+    "tile_m": 8,
+    "tile_n": 8,
+    "tile_k": 16,
+    "macs_per_cycle": 128,
+    "accumulator_bytes": 8192,
+    "supports_dma_overlap": true,
+    "supported_dtypes": ["f16", "f32", "int8", "int32"]
+  },
+  "custom_compute_units": [
+    {
+      "name": "npu_silu_sfu",
+      "ops": ["sfu_silu"],
+      "interface_symbol": "npu_silu_sfu_exec",
+      "memory": {
+        "bytes": 1024,
+        "alignment_bytes": 32,
+        "granularity_elements": 8
+      },
+      "compute_size_expr": "ceil(tile_elements / granularity_elements) * 4 + 2",
+      "supported_dtypes": ["f16", "f32"],
+      "supports_dma_overlap": true
+    }
+  ],
+  "memory_hierarchy": [
+    {
+      "name": "vector_reg",
+      "level": 0,
+      "scope": "thread",
+      "capacity_bytes": 1024,
+      "bandwidth_gbps": 900.0,
+      "latency_cycles": 1,
+      "alignment_bytes": 32,
+      "double_buffer": false,
+      "dma_capable": false,
+      "dma_channels": 0
+    },
+    {
+      "name": "l1_scratchpad",
+      "level": 1,
+      "scope": "core",
+      "capacity_bytes": 16384,
+      "bandwidth_gbps": 180.0,
+      "latency_cycles": 6,
+      "alignment_bytes": 32,
+      "double_buffer": true,
+      "dma_capable": true,
+      "dma_channels": 2
+    },
+    {
+      "name": "dram",
+      "level": 2,
+      "scope": "system",
+      "capacity_bytes": 4294967296,
+      "bandwidth_gbps": 32.0,
+      "latency_cycles": 240,
+      "alignment_bytes": 64,
+      "double_buffer": false,
+      "dma_capable": true,
+      "dma_channels": 1
+    }
+  ]
+}

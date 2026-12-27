@@ -1,0 +1,19 @@
+# Python & Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.DS_Store
+
+# Generated Kernel Build Artifacts
+build/
+*.o
+*.so
+*.dylib
+*.s
+*.ll
+*.mlir
+
+# Paper (kept locally for arXiv, omitted from GitHub code repo)
+paper/
+paper.zip
